@@ -118,12 +118,7 @@ The error-vs-time view shows *how* the LPV-MPC falls behind: its error grows ste
 
 **More charts** ([`results/comparison/`](results/comparison/README.md)): per-trajectory error vs time, [top-down path overlays](results/comparison/paths_top_traj4.png) and 3D overlays, [compute time vs the 20 ms budget](results/comparison/compute_time.png), [thesis reproduction vs Gazebo](results/comparison/thesis_vs_gazebo_lpv.png), [crown altitude](results/comparison/altitude_crown.png).
 
-**Videos**
-- **Gazebo renders** of each recorded flight (the X500 model replayed in Gazebo from the logged poses, chase camera, green spheres = reference path, 4× speed): `results/gazebo/<controller>/traj<N>/gazebo_render.mp4`, e.g. [NMPC traj 1](results/gazebo/nmpc/traj1/gazebo_render.mp4) · [LPV traj 1](results/gazebo/lpv/traj1/gazebo_render.mp4) · [NMPC traj 5](results/gazebo/nmpc/traj5/gazebo_render.mp4) · [LPV traj 5](results/gazebo/lpv/traj5/gazebo_render.mp4)
-- Side-by-side, all three controllers flying the same trajectory in sync (top-down view + live error, 4× speed): [traj 1](results/comparison/videos/compare_traj1.mp4) · [traj 2](results/comparison/videos/compare_traj2.mp4) · [traj 3](results/comparison/videos/compare_traj3.mp4) · [traj 4](results/comparison/videos/compare_traj4.mp4) · [traj 5](results/comparison/videos/compare_traj5.mp4)
-- Per run: `results/gazebo/<controller>/traj<N>/flight.mp4` (3D animation of the logged flight).
-
-All videos are rendered from the logged flight data (replays, not new flights). Full tables: [`results/summary.md`](results/summary.md).
+Videos of every run: [§4.3 Simulation videos](#43-simulation-videos). Full tables: [`results/summary.md`](results/summary.md).
 
 **How to read these numbers**
 
@@ -131,10 +126,42 @@ All videos are rendered from the logged flight data (replays, not new flights). 
 - **The LPV-MPC reproduces the thesis behaviour**, including its known weakness: on the crown trajectory it overshoots the height (≈ 0.2–3.9 m vs a 0.5–3.5 m reference), as in the thesis' own Fig. A.22.
 - **Constraints don't come into play for the LPV-MPC**: constrained and unconstrained runs are within 5 mm of each other because the torque limits are never reached (peak yaw torque 0.22 vs 0.27 N·m limit, roll/pitch ≤ 0.6 vs 2.9 N·m); the residual difference is run-to-run variation.
 - **Max errors** (in `summary.md`) for the NMPC on trajectories 2 and 4 (0.5–0.9 m) occur only in the final second (t ≈ 99–100 s): with a 1 s horizon it sees the reference stop and starts braking early. Before t = 99 s its max error stays below 0.09 m.
-- **Compute is far below the 20 ms budget** for both. Offline, the acados solve alone takes 0.3–0.5 ms (§4.4), so most of the ≈ 3 ms NMPC step in Gazebo is Python overhead (state conversion, latency predictor).
+- **Compute is far below the 20 ms budget** for both. Offline, the acados solve alone takes 0.3–0.5 ms (§4.5), so most of the ≈ 3 ms NMPC step in Gazebo is Python overhead (state conversion, latency predictor).
 - `summary.md` also reports the error "vs logged ref" — what each controller actually tracked. For the LPV-MPC that is the thesis's 0.4 s-held next waypoint; it understates the LPV lag, so the table above uses the continuous reference for all controllers.
 
-### 4.3 Thesis reproduction (Python, ideal plant)
+### 4.3 Simulation videos
+
+All videos are replays of the recorded Gazebo flights (4× speed; previews below are shortened GIFs, the linked MP4s are full length).
+
+**Gazebo renders** — the PX4 X500 model replayed in Gazebo from the logged poses; green spheres mark the reference path.
+
+| NMPC — rising spiral | LPV-MPC — rising spiral |
+|---|---|
+| ![NMPC traj 1, Gazebo](results/comparison/gifs/gazebo_nmpc_traj1.gif) | ![LPV-MPC traj 1, Gazebo](results/comparison/gifs/gazebo_lpv_traj1.gif) |
+
+| NMPC — crown (fast height oscillation) |
+|---|
+| ![NMPC traj 5, Gazebo](results/comparison/gifs/gazebo_nmpc_traj5.gif) |
+
+**Side-by-side comparison** — all three controllers flying the same trajectory in sync (top-down path + live error vs the continuous reference).
+
+![Comparison, wavy line 2 m/s](results/comparison/gifs/compare_traj4.gif)
+
+![Comparison, rising spiral](results/comparison/gifs/compare_traj1.gif)
+
+![Comparison, crown](results/comparison/gifs/compare_traj5.gif)
+
+**All videos** (MP4):
+
+| Trajectory | Side-by-side (all 3) | LPV-MPC: Gazebo · animation | LPV-MPC constrained: Gazebo · animation | NMPC: Gazebo · animation |
+|---|---|---|---|---|
+| 1 Rising spiral | [▶](results/comparison/videos/compare_traj1.mp4) | [Gazebo](results/gazebo/lpv/traj1/gazebo_render.mp4) · [3D](results/gazebo/lpv/traj1/flight.mp4) | [Gazebo](results/gazebo/lpv_constrained/traj1/gazebo_render.mp4) · [3D](results/gazebo/lpv_constrained/traj1/flight.mp4) | [Gazebo](results/gazebo/nmpc/traj1/gazebo_render.mp4) · [3D](results/gazebo/nmpc/traj1/flight.mp4) |
+| 2 Expanding spiral | [▶](results/comparison/videos/compare_traj2.mp4) | [Gazebo](results/gazebo/lpv/traj2/gazebo_render.mp4) · [3D](results/gazebo/lpv/traj2/flight.mp4) | [Gazebo](results/gazebo/lpv_constrained/traj2/gazebo_render.mp4) · [3D](results/gazebo/lpv_constrained/traj2/flight.mp4) | [Gazebo](results/gazebo/nmpc/traj2/gazebo_render.mp4) · [3D](results/gazebo/nmpc/traj2/flight.mp4) |
+| 3 Straight line | [▶](results/comparison/videos/compare_traj3.mp4) | [Gazebo](results/gazebo/lpv/traj3/gazebo_render.mp4) · [3D](results/gazebo/lpv/traj3/flight.mp4) | [Gazebo](results/gazebo/lpv_constrained/traj3/gazebo_render.mp4) · [3D](results/gazebo/lpv_constrained/traj3/flight.mp4) | [Gazebo](results/gazebo/nmpc/traj3/gazebo_render.mp4) · [3D](results/gazebo/nmpc/traj3/flight.mp4) |
+| 4 Wavy line 2 m/s | [▶](results/comparison/videos/compare_traj4.mp4) | [Gazebo](results/gazebo/lpv/traj4/gazebo_render.mp4) · [3D](results/gazebo/lpv/traj4/flight.mp4) | [Gazebo](results/gazebo/lpv_constrained/traj4/gazebo_render.mp4) · [3D](results/gazebo/lpv_constrained/traj4/flight.mp4) | [Gazebo](results/gazebo/nmpc/traj4/gazebo_render.mp4) · [3D](results/gazebo/nmpc/traj4/flight.mp4) |
+| 5 Crown | [▶](results/comparison/videos/compare_traj5.mp4) | [Gazebo](results/gazebo/lpv/traj5/gazebo_render.mp4) · [3D](results/gazebo/lpv/traj5/flight.mp4) | [Gazebo](results/gazebo/lpv_constrained/traj5/gazebo_render.mp4) · [3D](results/gazebo/lpv_constrained/traj5/flight.mp4) | [Gazebo](results/gazebo/nmpc/traj5/gazebo_render.mp4) · [3D](results/gazebo/nmpc/traj5/flight.mp4) |
+
+### 4.4 Thesis reproduction (Python, ideal plant)
 
 Thesis drone (Hummingbird), ideal nonlinear plant, true state, no noise, thesis settings (10 Hz attitude MPC, shrinking 4-step horizon).
 
@@ -146,13 +173,13 @@ The drone converges onto the spiral within ≈ 5 s and tracks it; roll/pitch tra
 
 Not an exact numerical match: the published figures used Q = S = R = I and no acceleration feedforward, whereas the MATLAB code shipped with them (ported here) uses 10·I and feedforward; no MATLAB output was available for a point-by-point comparison.
 
-### 4.4 Offline NMPC
+### 4.5 Offline NMPC
 
 The NMPC was first validated offline on its own model with the identified PX4 rate-loop lag (0.07 s) and 2-step command delay, with the 2-step latency predictor and 1 m reference cap: 0.2–3.8 cm RMS on the five trajectories, 0.3–0.5 ms median solve time. Results in [`results/nmpc_offline/`](results/nmpc_offline/).
 
 ## 5. What it took to fly the thesis controller on a real flight stack
 
-The thesis controller works on an ideal plant; flying it through PX4 in Gazebo surfaced a chain of issues. Each was diagnosed from logs before being fixed, and the thesis reproduction (§4.3) still uses the original settings.
+The thesis controller works on an ideal plant; flying it through PX4 in Gazebo surfaced a chain of issues. Each was diagnosed from logs before being fixed, and the thesis reproduction (§4.4) still uses the original settings.
 
 | Problem | Evidence | Fix |
 |---|---|---|
