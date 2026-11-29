@@ -1,0 +1,16 @@
+lpv_mpc_node:
+  ros__parameters:
+    controller: lpv        # lpv | lpv_constrained
+    traj: 1
+    ts: 0.02
+    inner_steps: 20        # outer period = ts * inner_steps = 0.4 s
+    hz: 20
+    shrinking_horizon: false
+    q: 10.0
+    r: 10.0
+    tilt_max: 0.5          # rad, clip on phi_ref/theta_ref (Gazebo: keeps torque authority)
+    thrust_max_frac: 0.85  # U1 <= frac * U1_max
+    anti_windup: true      # controller torque state follows the clipped motor commands
+    pos_err_max: 1.0       # m, cap on |ref - pos| seen by the outer loop
+    delay_steps: 2         # state predicted through the last 2 commands (measured loop latency ~2 steps)
+    spawn_offset: [0.0, -1.0, 0.0]   # ENU position of PX4's local origin in the thesis world frame

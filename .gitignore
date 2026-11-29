@@ -1,0 +1,23 @@
+# graft's local graph cache — regenerable, not committed (run `graft build`).
+/graft/
+
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.claude/settings.local.json
+.DS_Store
+ros2_ws/build/
+ros2_ws/install/
+ros2_ws/log/
+
+# acados source build + generated solver code
+third_party/
+build/
+
+# Third-party thesis/course material (kept locally, not redistributed)
+docs/MATLAB version - All files/
+# Local Claude Code tooling (not part of the published project)
+CLAUDE.md
+.claude/
+.ignore

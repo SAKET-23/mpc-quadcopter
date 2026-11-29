@@ -1,0 +1,13 @@
+services:
+  sim:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: mpc-quad-sim:px4-1.16.2-jazzy
+    platform: linux/arm64
+    ports:
+      - "${FOXGLOVE_PORT:-8765}:8765"   # foxglove bridge; DDS stays inside the container
+    shm_size: 2gb
+    volumes:
+      - ..:/workspace
+    command: sleep infinity

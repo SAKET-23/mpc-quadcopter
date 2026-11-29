@@ -1,0 +1,11 @@
+# PX4 SITL parameters for RC/GCS-less offboard flight; written by the launch file to
+# airframes/4001_gz_x500.post as `param set` lines. Format: NAME VALUE
+COM_RC_IN_MODE 4
+NAV_DLL_ACT 0
+NAV_RCL_ACT 0
+COM_RCL_EXCEPT 4
+COM_OF_LOSS_T 5
+COM_DISARM_PRFLT 0
+COM_DISARM_LAND 0
+EKF2_GPS_DELAY 0
+EKF2_MAG_TYPE 6
